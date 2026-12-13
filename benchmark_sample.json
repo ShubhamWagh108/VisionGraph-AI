@@ -1,0 +1,14 @@
+[
+  {
+    "question": "What is GraphRAG and who developed it?",
+    "expected_answer": "GraphRAG is a retrieval-augmented generation technique developed by Microsoft Research.",
+    "expected_entities": ["GraphRAG", "Microsoft Research"],
+    "expected_citations": ["AI Research Paper"]
+  },
+  {
+    "question": "Where was Acme Corp founded and by whom?",
+    "expected_answer": "Acme Corp was founded in San Francisco by Jane Smith and John Doe.",
+    "expected_entities": ["Acme Corp", "San Francisco", "Jane Smith", "John Doe"],
+    "expected_citations": ["Company Report"]
+  }
+]

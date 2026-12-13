@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+
+  # ── Neo4j 5.21 (minimum 5.11 required for vector index support) ─────────
+  neo4j:
+    image: neo4j:5.21
+    container_name: kip-neo4j
+    ports:
+      - "7474:7474"   # Neo4j Browser
+      - "7687:7687"   # Bolt protocol
+    environment:
+      - NEO4J_AUTH=${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-password}
+      - NEO4J_PLUGINS=["apoc"]
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Ollama (local LLM server) ────────────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: kip-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        /bin/ollama serve &
+        sleep 5
+        /bin/ollama pull ${LLM_MODEL:-llama3.2}
+        wait
+
+  # ── Streamlit application ────────────────────────────────────────────────
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: kip-app
+    ports:
+      - "8501:8501"
+    environment:
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=${NEO4J_USER:-neo4j}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:-password}
+      - OLLAMA_HOST=http://ollama:11434
+      - LLM_MODEL=${LLM_MODEL:-llama3.2}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      - EMBEDDING_DIM=${EMBEDDING_DIM:-384}
+      - VECTOR_INDEX_NAME=${VECTOR_INDEX_NAME:-entity_embedding}
+      - VECTOR_TOP_K=${VECTOR_TOP_K:-10}
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    volumes:
+      - ../app:/platform/app  # hot-reload during development
+
+volumes:
+  neo4j_data:
+  ollama_data:

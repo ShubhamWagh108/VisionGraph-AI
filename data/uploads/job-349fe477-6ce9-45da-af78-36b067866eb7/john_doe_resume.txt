@@ -1,0 +1,3 @@
+John Doe Resume: Senior Full Stack Engineer & AI Architect.
+Skills: Python, TypeScript, LangGraph, Neo4j, React, FastAPI, Docker, Kubernetes.
+Experience: Built enterprise agentic workflows and knowledge graph platforms.

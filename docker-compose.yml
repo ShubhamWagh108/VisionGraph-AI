@@ -1,0 +1,41 @@
+version: "3.8"
+services:
+  fastapi:
+    build: .
+    ports:
+      - "8001:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - OLLAMA_HOST=http://ollama:11434
+      - NEO4J_URI=bolt://neo4j:7687
+    depends_on:
+      - redis
+      - neo4j
+
+  streamlit:
+    build: .
+    command: streamlit run app/main.py
+    ports:
+      - "8501:8501"
+    environment:
+      - API_BASE_URL=http://fastapi:8000
+    depends_on:
+      - fastapi
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+
+  neo4j:
+    image: neo4j:5
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/password
+
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
